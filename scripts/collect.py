@@ -10,6 +10,7 @@ STORES = {"zara": "זארה", "golf": "גולף", "castro": "קסטרו", "crazy
           "factory54": "פקטורי 54", "interfashion": "אינטרפאשן", "shoofra": "שופרא",
           "delta": "דלתא", "emanuelwear": "עמנואל", "emanuel": "עמנואל", "topten": "טופ טן",
           "pullandbear": "פול אנד בר", "stradivarius": "סטרדיבריוס", "oysho": "אוישו",
+          "victoria": "ויקטוריה סיקרט", "golbary": "גולברי",
           **{k: v["name"] for k, v in SHOPS.items()}}
 # labels for store ids that a module emits besides its own (Factory 54 carries brands that have their own Glilot store)
 NAMES = {"tommy": "טומי הילפיגר", "ralph": "ראלף לורן", "ck": "קלווין קליין", "lacoste": "לקוסט",
@@ -20,6 +21,7 @@ TIERS = {"zara": "chains", "golf": "chains", "castro": "chains", "crazyline": "c
          "massimodutti": "high", "factory54": "high", "shoofra": "shoes",
          "delta": "afford", "emanuelwear": "high", "emanuel": "shoes", "topten": "shoes",
          "pullandbear": "afford", "stradivarius": "afford", "oysho": "chains",
+         "victoria": "chains", "golbary": "chains",
          **{k: v["tier"] for k, v in SHOPS.items()}}
 
 def log(m): print(m, flush=True)
@@ -54,5 +56,9 @@ def main(names):
     index["tiers"] = TIERS
     json.dump(index, open(idx_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+# Shops that refuse the server: collected from Einat's computer by local.py, never in the nightly run
+LOCAL = ["golbary"]
+
 if __name__ == "__main__":
-    main(sys.argv[1:] or list(STORES))
+    args = sys.argv[1:]
+    main(LOCAL if args == ["--local"] else args or [s for s in STORES if s not in LOCAL])
