@@ -76,6 +76,17 @@ h1{font-size:22px;font-weight:500;letter-spacing:.06em;margin:0 0 14px;text-wrap
 select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);padding:5px 8px;color:var(--ink)}
 .count{margin-inline-start:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .clear{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.hidebtn{font-size:12px;border:1px solid var(--line);padding:5px 12px;letter-spacing:.04em}
+.hidebtn[aria-expanded="true"],.hidebtn.on{border-color:var(--ink)}
+.hidepanel{margin:-8px 0 20px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.hidepanel p{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.hidelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px}
+.hidelist label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:3px 0}
+.hidelist input{accent-color:var(--ink);width:16px;height:16px;margin:0}
+.hidepanel .done{margin-top:12px;border:1px solid var(--ink);padding:6px 18px;font-size:12px;letter-spacing:.08em}
+.hiddennote{font-size:12px;color:var(--ink);margin:-4px 0 12px;line-height:1.7}
+.hiddennote:empty{display:none}
+.hiddennote button{text-decoration:underline;text-underline-offset:3px;margin-inline-start:8px}
 
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 14px}
 .card{display:flex;flex-direction:column;gap:8px}
@@ -160,6 +171,7 @@ select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(-
   </nav>
   <main>
     <p class="tierstores" id="tierStores"></p>
+    <p class="hiddennote" id="hiddenNote"></p>
     <div class="crumbs" id="crumbs"></div>
     <h1 id="title"></h1>
     <div class="chips" id="chips"></div>
@@ -172,8 +184,14 @@ select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(-
         <select id="sortSel"><option value="new">חדש</option><option value="low">מחיר: מהנמוך</option><option value="high">מחיר: מהגבוה</option></select></div>
       <div class="group"><span class="label">תצוגה</span><div class="views" role="group" aria-label="תצוגת תמונות">
         <button id="viewModel" data-v="model" aria-pressed="true">דוגמנית</button><button id="viewProduct" data-v="product" aria-pressed="false">פריט</button></div></div>
+      <button class="hidebtn" id="hideBtn" aria-expanded="false" aria-controls="hidePanel">להסתיר חנויות</button>
       <button class="clear" id="clearBtn">ניקוי סינונים</button>
       <span class="count" id="count"></span>
+    </div>
+    <div class="hidepanel" id="hidePanel" hidden>
+      <p>החנויות שמסומנות לא יופיעו בשום קבוצה ובשום חיפוש, עד שתורידי את הסימון. הבחירה נשמרת במכשיר הזה.</p>
+      <div class="hidelist" id="hideList"></div>
+      <button class="done" id="hideDone">סיום</button>
     </div>
     <div class="grid" id="grid"><div class="loading" style="grid-column:1/-1">טוען פריטים…</div></div>
     <p class="shown" id="shownNote"></p>
@@ -190,10 +208,13 @@ const COLORS = [
   {id:"yellow",n:"צהוב",h:"#e2c443"},{id:"orange",n:"כתום",h:"#d07a3a"},{id:"purple",n:"סגול",h:"#7d5a8c"},
   {id:"metal",n:"מטאלי",h:"linear-gradient(135deg,#d9d4c7,#a8915a)"},{id:"print",n:"הדפס",h:"linear-gradient(135deg,#1b1b1b 0 33%,#e3b5b8 33% 66%,#5f7fa6 66%)"}
 ];
+// Shirts split by sleeve, women's boots and heels by heel height. What the shop does not state sits under "לא צוין".
+const SLEEVES = [{id:"slshort",n:"שרוול קצר"},{id:"sllong",n:"שרוול ארוך"},{id:"slnone",n:"שרוול לא צוין"}];
+const HEELS = [{id:"hlow",n:"עקב עד 4 ס״מ"},{id:"hmid",n:"עקב 5 עד 7 ס״מ"},{id:"hhigh",n:"עקב 8 ס״מ ומעלה"},{id:"hnone",n:"גובה עקב לא צוין"}];
 const TREE = {
   women:[
-    {id:"top",n:"חלק עליון",kids:[{id:"tee",n:"טישירטים"},{id:"tank",n:"גופיות"},{id:"croptop",n:"טופים"},{id:"blouse",n:"חולצות"},
-      {id:"shirt",n:"חולצות מכופתרות"},{id:"knit",n:"סריגים"},{id:"hood",n:"סווטשירטים וקפוצ'ונים"},{id:"body",n:"בגדי גוף"},{id:"vest",n:"וסטים"}]},
+    {id:"top",n:"חלק עליון",kids:[{id:"tee",n:"טישירטים",kids:SLEEVES},{id:"tank",n:"גופיות"},{id:"croptop",n:"טופים"},{id:"blouse",n:"חולצות",kids:SLEEVES},
+      {id:"shirt",n:"חולצות מכופתרות",kids:SLEEVES},{id:"knit",n:"סריגים"},{id:"hood",n:"סווטשירטים וקפוצ'ונים"},{id:"body",n:"בגדי גוף"},{id:"vest",n:"וסטים"}]},
     {id:"bottom",n:"מכנסיים וחצאיות",kids:[
       {id:"long",n:"מכנסיים ארוכים",kids:[{id:"wide",n:"ווייד לג"},{id:"skinny",n:"סקיני"},{id:"straight",n:"סטרייט"},{id:"flare",n:"מתרחב"},
         {id:"baggy",n:"בגי / בלון / מום"},{id:"tapered",n:"טייפרד"},{id:"cargo",n:"קרגו"},{id:"tailored",n:"מחויט"},{id:"jogger",n:"טרנינג"},{id:"legging",n:"טייץ"},{id:"nocut",n:"ללא גזרה ספציפית"}]},
@@ -202,11 +223,11 @@ const TREE = {
     {id:"dress",n:"שמלות ואוברולים",kids:[{id:"dmini",n:"שמלות מיני"},{id:"dmidi",n:"שמלות מידי"},{id:"dmaxi",n:"שמלות מקסי"},{id:"jump",n:"אוברולים"}]},
     {id:"coat",n:"מעילים"},
     {id:"jacket",n:"ג'קטים",kids:[{id:"blazer",n:"בלייזרים"},{id:"jleather",n:"עור"},{id:"jdenim",n:"ג'ינס"},{id:"bomber",n:"בומבר"},{id:"puffer",n:"פוך ומרופדים"}]},
-    {id:"shoes",n:"נעליים",kids:[{id:"sneak",n:"סניקרס"},{id:"boots",n:"מגפיים"},{id:"heels",n:"עקבים"},{id:"flats",n:"שטוחות"},{id:"sandal",n:"סנדלים"}]},
+    {id:"shoes",n:"נעליים",kids:[{id:"sneak",n:"סניקרס"},{id:"boots",n:"מגפיים",kids:HEELS},{id:"heels",n:"עקבים",kids:HEELS},{id:"flats",n:"שטוחות"},{id:"sandal",n:"סנדלים"}]},
     {id:"acc",n:"תיקים וחגורות",kids:[{id:"bag",n:"תיקים"},{id:"belt",n:"חגורות"}]}
   ],
   men:[
-    {id:"top",n:"חלק עליון",kids:[{id:"tee",n:"טישירטים"},{id:"polo",n:"פולו"},{id:"shirt",n:"חולצות מכופתרות"},{id:"knit",n:"סריגים"},
+    {id:"top",n:"חלק עליון",kids:[{id:"tee",n:"טישירטים",kids:SLEEVES},{id:"polo",n:"פולו"},{id:"shirt",n:"חולצות מכופתרות",kids:SLEEVES},{id:"knit",n:"סריגים"},
       {id:"hood",n:"סווטשירטים וקפוצ'ונים"},{id:"vest",n:"וסטים"}]},
     {id:"bottom",n:"מכנסיים וחצאיות",kids:[
       {id:"long",n:"מכנסיים ארוכים",kids:[{id:"skinny",n:"סקיני"},{id:"slim",n:"סלים"},{id:"straight",n:"סטרייט"},{id:"relaxed",n:"רחב / בלון"},
@@ -219,6 +240,7 @@ const TREE = {
   ]
 };
 const PAGE = 48;
+const SLEEVE_AT = new Set(["top/tee","top/blouse","top/shirt"]), HEEL_AT = new Set(["shoes/boots","shoes/heels"]);
 // Each group of shops loads on its own, so a visit downloads only what she opened. Sport stays out of "all of Glilot".
 const TIERS = [{id:"afford",n:"מחירים מאפשרים"},{id:"chains",n:"רשתות"},{id:"high",n:"היי־אנד"},{id:"shoes",n:"נעליים ותיקים"},{id:"sport",n:"ספורט"}];
 let ALL = [], STORES = {}, TIER_OF = {}, LOADED = {}, PRESENT = new Set(), LOADING = true, VERSION = "", loadToken = 0;
@@ -226,6 +248,8 @@ let savedView = "model"; try { savedView = localStorage.getItem("glilot-view") |
 let savedTier = ""; try { savedTier = localStorage.getItem("glilot-tier") || ""; } catch (e) {}
 const state = { tier:savedTier, everywhere:false, g:"women", path:["bottom","long"], colors:new Set(), store:"", sort:"new", q:"", shown:PAGE, view:savedView };
 let NAMES = {}, CURRENT = [];
+// Shops she chose to leave out, by their name (one shop can have two files, like Story's clothes and shoes)
+let HIDDEN = new Set(); try { HIDDEN = new Set(JSON.parse(localStorage.getItem("glilot-hidden") || "[]")); } catch (e) {}
 const storeName = s => NAMES[s] || STORES[s]?.name || s;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -307,6 +331,12 @@ const Q_CUTS = [
   ["jogger", "טרנינג,ג'וגר,jogger"],
   ["legging", "טייץ,טייצים,leggings"]
 ];
+// Sleeve and heel words go before the types, since "עקב" alone is a type
+const Q_SLEEVE = [["sllong", "שרוול ארוך,שרוולים ארוכים,ארוכת שרוולים,ארוכת שרוול,long sleeve,long sleeves"],
+                  ["slshort", "שרוול קצר,שרוולים קצרים,קצרת שרוולים,קצרת שרוול,בלי שרוולים,ללא שרוולים,short sleeve,short sleeves,sleeveless"]];
+const Q_HEEL = [["hhigh", "עקב גבוה,עקבים גבוהים,נעלי עקב גבוה,high heel,high heels,סטילטו"],
+                ["hmid", "עקב בינוני,עקבים בינוניים,עקב ביניים,mid heel"],
+                ["hlow", "עקב נמוך,עקבים נמוכים,עקב קטן,קיטן,low heel,kitten heel"]];
 const Q_COLOURS = {
   black:"שחור,שחורה,שחורים,שחורות,black", white:"לבן,לבנה,לבנים,לבנות,white", ecru:"שמנת,אקרו,אוף וויט,ecru,cream",
   beige:"בז',בז,קאמל,beige,camel", brown:"חום,חומה,חומים,חומות,brown", grey:"אפור,אפורה,אפורים,אפורות,grey,gray",
@@ -328,7 +358,9 @@ function take(text, list){
   return [text, found];
 }
 function parseQuery(q, g){
-  let t = norm(q), types, cuts, cols, lens, shops;
+  let t = norm(q), types, cuts, cols, lens, shops, sleeves, heels;
+  [t, sleeves] = take(t, Q_SLEEVE);
+  [t, heels] = take(t, Q_HEEL);
   [t, types] = take(t, Q_TYPES);
   [t, cuts] = take(t, Q_CUTS);
   [t, cols] = take(t, Object.entries(Q_COLOURS));
@@ -352,14 +384,27 @@ function parseQuery(q, g){
     else if (type === "bottom/skirt") type += "/" + lens[0];
     else words.push(...lens.map(l => Q_LEN[l].split(",")[0]));
   }
+  // a sleeve or a heel is the last level of the path; without a type it applies to every shirt or every boot and heel
+  // only for shirts, boots and heels; with another type ("שמלה שרוול ארוך") the words are looked for in the name instead
+  let leaf = "";
+  const asWords = (list, ids) => words.push(...ids.map(id => norm(list.find(x => x[0] === id)[1].split(",")[0])));
+  if (sleeves.length) {
+    if (!type || type === "top" || SLEEVE_AT.has(type)) { leaf = sleeves[0]; if (!SLEEVE_AT.has(type)) type = "top"; }
+    else asWords(Q_SLEEVE, sleeves);
+  }
+  if (heels.length) {
+    if (g === "women" && !leaf && (!type || type === "shoes" || HEEL_AT.has(type))) { leaf = heels[0]; if (!HEEL_AT.has(type)) type = "shoes"; }
+    else asWords(Q_HEEL, heels);
+  }
   const path = cut ? type + "/" + cut : type;
-  return {path, base: type, cut, colours: cols, shops, words, isDenim};
+  return {path, base: type, cut, leaf, colours: cols, shops, words, isDenim};
 }
 const DENIM_RX = /ג'ינס|גינס|jeans|denim|דנים/;
 const COLOUR_WORDS = Object.fromEntries(Object.entries(Q_COLOURS).map(([k, v]) => [k, v.split(",").map(norm)]));
 function textOf(p){ return p._t || (p._t = norm([p.n, p.en, p.cn, p.v, storeName(p.s)].join(" "))); }
 function matchesQuery(p, a, path){
   if (path && p.p !== path && !p.p.startsWith(path + "/")) return false;
+  if (a.leaf && !p.p.endsWith("/" + a.leaf)) return false;
   if (a.shops.length && !a.shops.includes(p.s)) return false;
   // a shop with no colour data can still say the colour in the name
   if (a.colours.length && !(p.c.length ? p.c.some(c => a.colours.includes(c)) : a.colours.some(c => COLOUR_WORDS[c].some(w => textOf(p).includes(w))))) return false;
@@ -430,7 +475,8 @@ function render(){
   });
   const asked = state.q ? parseQuery(state.q, state.g) : null;
   const oneColour = isCutPage(state.path) && state.colors.size === 1 ? COLORS.find(c => state.colors.has(c.id)) : null;
-  $("title").textContent = asked ? "תוצאות חיפוש" : oneColour ? node.n + " · " + oneColour.n : node.n;
+  const isLevel = trail.length > 1 && [...SLEEVES, ...HEELS].includes(node);   // "חולצות · שרוול ארוך", not just "שרוול ארוך"
+  $("title").textContent = asked ? "תוצאות חיפוש" : oneColour ? node.n + " · " + oneColour.n : isLevel ? trail[trail.length-2].n + " · " + node.n : node.n;
   if (asked) cr.innerHTML = "";
 
   const chips = $("chips"); chips.innerHTML = "";
@@ -446,6 +492,7 @@ function render(){
   if (asked) {
     const parts = [];
     if (asked.base) parts.push(pathLabel(asked.path));
+    if (asked.leaf) parts.push([...SLEEVES, ...HEELS].find(x => x.id === asked.leaf).n);
     if (asked.isDenim) parts.push("ג'ינס");
     parts.push(...asked.colours.map(c => COLORS.find(x => x.id === c).n), ...asked.shops.map(storeName), ...asked.words);
     const note = $("understood");
@@ -512,7 +559,8 @@ function render(){
   grid.classList.toggle("product", state.view === "product");
   document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.view));
   if (LOADING) grid.innerHTML = '<div class="loading" style="grid-column:1/-1">טוען פריטים…</div>';
-  else if (!ALL.length) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">עדיין אין פריטים. האיסוף רץ פעם בלילה.</div>';
+  else if (!ALL.length) grid.innerHTML = HIDDEN.size ? '<div class="empty" style="grid-column:1/-1">כל החנויות בקבוצה הזאת מוסתרות.</div>'
+                                                    : '<div class="empty" style="grid-column:1/-1">עדיין אין פריטים. האיסוף רץ פעם בלילה.</div>';
   else if (!items.length) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">אין פריטים שמתאימים לסינון הזה. נסי להסיר צבע, חנות או מילה מהחיפוש.</div>';
   else grid.innerHTML = items.slice(0, state.shown).map(card).join("");
   CURRENT = items;
@@ -561,6 +609,8 @@ async function ensure(stores){
     const seen = new Set(), kept = [];
     for (const p of list) {
       if (p.p === "bottom/long") p.p = "bottom/long/nocut";
+      else if (SLEEVE_AT.has(p.p)) p.p += "/slnone";
+      else if (p.g === "women" && HEEL_AT.has(p.p)) p.p += "/hnone";
       const img = (p.img || "").split("?")[0];
       const k1 = p.g + "|" + p.s + "|" + (img || p.u), k2 = p.g + "|" + p.s + "|" + p.n + "|" + (p.cn || "") + "|" + p.pr;
       if (seen.has(k1) || seen.has(k2)) continue;
@@ -573,13 +623,14 @@ async function ensure(stores){
 function rebuild(){
   const stores = state.everywhere ? Object.keys(STORES).filter(s => TIER_OF[s] !== "sport") : storesOf(state.tier);
   const groups = {};
-  for (const f of stores) for (const p of LOADED[f] || []) (groups[p.s] = groups[p.s] || []).push(p);
+  for (const f of stores) for (const p of LOADED[f] || []) if (!HIDDEN.has(storeName(p.s))) (groups[p.s] = groups[p.s] || []).push(p);
   const order = Object.keys(groups), longest = Math.max(0, ...order.map(s => groups[s].length));
   ALL = [];
   for (let i = 0; i < longest; i++) for (const s of order) if (i < groups[s].length) ALL.push(groups[s][i]);
   PRESENT = new Set();
   for (const p of ALL) { const bits = p.p.split("/"); for (let i = 1; i <= bits.length; i++) PRESENT.add(p.g + "/" + bits.slice(0, i).join("/")); }
-  const names = [...new Set(stores.map(s => STORES[s].name))].sort((a, b) => a.localeCompare(b, "he"));
+  const names = [...new Set(stores.map(s => STORES[s].name))].filter(n => !HIDDEN.has(n)).sort((a, b) => a.localeCompare(b, "he"));
+  renderHidden();
   const label = state.everywhere ? "כל גלילות, בלי ספורט" : TIERS.find(t => t.id === state.tier)?.n || "";
   $("tierStores").innerHTML = names.length ? `<b>${esc(label)}:</b> ${names.map(esc).join(" · ")}` : "";
   const dates = stores.map(s => STORES[s].updated).filter(Boolean).sort();
@@ -592,6 +643,37 @@ function fixPath(){
   const first = TREE[state.g].find(n => PRESENT.has(state.g + "/" + n.id));
   if (first) state.path = [first.id];
 }
+function allShopNames(){
+  const names = new Set(Object.keys(STORES).filter(s => TIER_OF[s] !== "sport").map(s => STORES[s].name));
+  for (const list of Object.values(LOADED)) for (const p of list) names.add(storeName(p.s));
+  return [...names].sort((a, b) => a.localeCompare(b, "he"));
+}
+function renderHidden(){
+  const shown = [...HIDDEN].sort((a, b) => a.localeCompare(b, "he"));
+  const note = $("hiddenNote");
+  note.innerHTML = shown.length ? `מוסתרות: ${shown.map(esc).join(" · ")}<button id="unhideAll">להחזיר את כולן</button>` : "";
+  if (shown.length) $("unhideAll").onclick = () => setHidden(new Set());
+  $("hideBtn").textContent = shown.length ? `להסתיר חנויות (${shown.length})` : "להסתיר חנויות";
+  $("hideBtn").classList.toggle("on", shown.length > 0);
+}
+function setHidden(set){
+  HIDDEN = set;
+  try { localStorage.setItem("glilot-hidden", JSON.stringify([...HIDDEN])); } catch (e) {}
+  if (!$("hidePanel").hidden) fillHideList();
+  rebuild(); fixPath(); state.shown = PAGE; writeHash(); render();
+}
+function fillHideList(){
+  $("hideList").innerHTML = allShopNames().map(n => `<label><input type="checkbox" value="${esc(n)}"${HIDDEN.has(n) ? " checked" : ""}>${esc(n)}</label>`).join("");
+}
+$("hideBtn").onclick = () => {
+  const open = $("hidePanel").hidden;
+  $("hidePanel").hidden = !open; $("hideBtn").setAttribute("aria-expanded", open);
+  if (open) fillHideList();
+};
+$("hideDone").onclick = () => { $("hidePanel").hidden = true; $("hideBtn").setAttribute("aria-expanded", "false"); };
+$("hideList").addEventListener("change", e => {
+  const set = new Set(HIDDEN); e.target.checked ? set.add(e.target.value) : set.delete(e.target.value); setHidden(set);
+});
 function backToTier(){ if (state.everywhere) { state.everywhere = false; rebuild(); fixPath(); } }
 async function show(stores){
   const token = ++loadToken;

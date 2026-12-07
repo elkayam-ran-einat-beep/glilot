@@ -3,6 +3,7 @@ sharing a label ("s"): its shoes open under the shoes group and its clothes unde
 import collections, json, os, re, time
 from common import get, get_json
 from classify import classify, color_families
+from details import wants
 
 SHOPS = {
     "renuar":          dict(name="רנואר", base="https://renuar.co.il", tier="afford"),
@@ -150,7 +151,7 @@ class Shop:
                 if c.get("brands") and vendor: it["v"] = vendor
                 if flat and flat != it["img"]: it["img2"] = flat
                 if old > price + 0.01: it["old"] = old
-                if path == ["bottom", "long"]: it["_d"] = p.get("body_html") or ""
+                if wants(path): it["_d"] = p.get("body_html") or ""
                 items.append(it)
         self._colours_from_pages(items, log)
         log(f"{self.id}: {len(items)} kept, gender from the shop's collections {dict(by_collection)}, dropped {dict(dropped)}, not sorted {len(unsorted_names)}: {unsorted_names[:25]}")

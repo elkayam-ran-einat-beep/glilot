@@ -4,6 +4,7 @@ Jeans and trousers lists hold fit sub-categories (wide leg, barrel, straight...)
 import re, time
 from common import get_json
 from classify import classify, color_families
+from details import wants
 
 L = ["bottom", "long"]
 FITS = [(r"WIDE.?LEG|PALAZZO", "wide"), (r"BARREL|BAGGY|MOM|BALLOON|BOMBACHO", "baggy"), (r"RECTO|STRAIGHT|STANDARD", "straight"),
@@ -147,6 +148,6 @@ def product_items(sid, cfg, b, owner):
               "u": f"https://www.{cfg['host']}.com/il/{slug}?pelement={b.get('id')}&cS={col.get('id')}&colorId={col.get('id')}"}
         if flat: it["img2"] = flat
         if old and old > price: it["old"] = old
-        if path == L: it["_d"] = (det.get("longDescription") or "") + " " + (det.get("description") or "")
+        if wants(path): it["_d"] = (det.get("longDescription") or "") + " " + (det.get("description") or "")
         out.append(it)
     return out

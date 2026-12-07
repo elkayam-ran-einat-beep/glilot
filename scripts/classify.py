@@ -42,7 +42,7 @@ def length(name, mini="mini", midi="midi", maxi="maxi"):
 def pants_cut(name, g):
     order = [("wide",["WIDE-LEG","WIDE LEG","WIDELEG","PALAZZO","CULOTTES?","VOLUME","ווייד","פאלאצו","רחב","רחבה","רחבים","רגל רחבה","פלאצו","קולוט"]),
              ("skinny",["SKINNY","סקיני","צרים"]),
-             ("flare",["FLARE","FLARED","BOOTCUT","BELL","מתרחב","מתרחבים","פלייר","בוטקאט","פדלפון"]),
+             ("flare",["FLARE","FLARED","BOOTCUT","BOOT-CUT","BOOT CUT","BELL","מתרחב","מתרחבים","פלייר","בוטקאט","פדלפון"]),
              ("cargo",["CARGO","קרגו","דגמ''ח","דגמ'ח",'דגמ"ח']),
              ("jogger",["JOGGERS?","JOGGING","SWEATPANTS","TRACKSUIT","DRAWSTRING","ג'וגר","טרנינג","פוטר"]),
              ("legging",["LEGGINGS","טייץ"]),
@@ -66,9 +66,11 @@ def pants_cut(name, g):
 HEAD_BAG = re.compile(r"^\s*(תיק|ארנק)")
 HEAD_UPPER = re.compile(r"^\s*(עליונית|גקט|חולצ|טי.?שירט|טופ|גופי|בגד גוף|בודי|סריג|סוודר|קרדיגן|סווטשירט|קפוצ'ון|פולו|וסט|ג'קט|ז'קט|בלייזר|מעיל|קימונו)")
 
+BOOTCUT = re.compile(r"BOOT[- ]?CUT|BOOT[- ]?LEG", re.I)
+
 def classify(name, g, family=""):
     """Return a path list, or None to leave the item out."""
-    n = name or ""; fam = family or ""
+    n = BOOTCUT.sub("BOOTCUT", name or ""); fam = family or ""   # boot-cut jeans are trousers, not boots
     he = n.split(" | ")[-1]
     upper = bool(HEAD_UPPER.match(he))   # Hebrew names start with the garment noun
     if has(HARD_SKIP, n): return None
@@ -105,7 +107,7 @@ def classify(name, g, family=""):
         return ["bottom","short","sport"] if g == "men" else None
     if not upper and (has(PANTS, n) or re.match(r"TROUSERS|LEGGINGS", fam, re.I)):
         # with "English | Hebrew" names the English cut wins (shop translations are looser)
-        c = (pants_cut(n.split(" | ")[0], g) if " | " in n else None) or pants_cut(n, g)
+        c = ("flare" if g == "women" and BOOTCUT.search(name or "") else None) or             (pants_cut(n.split(" | ")[0], g) if " | " in n else None) or pants_cut(n, g)   # boot-cut beats a Hebrew "ישר"
         return ["bottom","long", c] if c else ["bottom","long"]
     if has(COAT, n) and not has(_rx(["COAT HANGER"]), n):
         return ["coat"]

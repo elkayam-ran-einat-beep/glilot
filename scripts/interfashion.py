@@ -3,6 +3,7 @@ Only clothing, leggings and bags are kept; underwear, socks and sleepwear are ou
 import time
 from common import get_json
 from classify import classify, color_families
+from details import wants
 from shopify import KIDS
 
 BASE = "https://interfashion.co.il"
@@ -69,7 +70,7 @@ def collect(log):
                       "pr": price, "c": color_families(title), "cn": "", "img": imgs[0] if imgs else None,
                       "u": f"{BASE}/products/{p['handle']}"}
                 if old > price + 0.01: it["old"] = old
-                if path == ["bottom","long"]: it["_d"] = p.get("body_html") or ""
+                if wants(path): it["_d"] = p.get("body_html") or ""
                 items.append(it)
         time.sleep(0.4)
     log(f"interfashion: {len(seen)} listed, {len(items)} kept")

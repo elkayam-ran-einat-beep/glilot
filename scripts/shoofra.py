@@ -12,6 +12,12 @@ def attr(block, name):
     m = re.search(rf'data-{name}="([^"]*)"', block)
     return html.unescape(m.group(1)).strip() if m else ""
 
+def describe(it):
+    """The product page, which lists "גובה עקב: 6 ס"מ" among the details."""
+    page = get(it["u"], accept="text/html").decode("utf-8", "replace")
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+    return " ".join(m.group(0) for m in re.finditer(r"גובה\s*(?:ה)?עקב[^א-ת]{0,25}", text))   # not the menu, which says "נעלי עקב" and "שטוחות"
+
 def collect(log):
     items, seen, unsorted_names = [], set(), []
     for g, path_ in LISTS:

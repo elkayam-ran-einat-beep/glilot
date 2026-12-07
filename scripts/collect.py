@@ -3,6 +3,7 @@ Usage: python collect.py [store ...]   (default: every store)"""
 import json, os, sys, collections, datetime, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from cuts import refine
+import details
 from shopify import SHOPS, Shop
 OUT = os.environ.get("GLILOT_OUT") or os.path.join(HERE, "..", "data")
 STORES = {"zara": "זארה", "golf": "גולף", "castro": "קסטרו", "crazyline": "קרייזי ליין", "massimodutti": "מסימו דוטי",
@@ -31,6 +32,7 @@ def main(names):
         try:
             module = Shop(s) if s in SHOPS else importlib.import_module(s)
             items = module.collect(log)
+            details.refine(items, module, s, OUT, log)   # before the cuts, which drop the description
             refine(items, module, s, OUT, log)
         except Exception as ex:
             log(f"!! {s} failed: {ex}"); continue
