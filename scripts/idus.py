@@ -1,6 +1,6 @@
 """Israeli Magento shops built on the same template (Golf, Castro, Crazy Line, Delta, Emanuel, Top Ten): read category listing pages."""
 import re, html, json, time
-from common import get
+from common import get, final_url
 from classify import classify, color_families
 
 LI = re.compile(r'<li data-unique-selector-key="\d+" id="product_category_(\d+)"(.*?)</form>\s*</li>', re.S)
@@ -54,8 +54,9 @@ def run(store, base, cats, log, pages=60, brands=False):
     items, seen = [], set()
     for path, (g, fallback) in cats.items():
         n = kept = 0
+        here = final_url(f"{base}/{path}")
         for p in range(1, pages):
-            try: page = get(f"{base}/{path}?p={p}", accept="text/html").decode("utf-8", "replace")
+            try: page = get(f"{here}?p={p}", accept="text/html").decode("utf-8", "replace")
             except Exception as ex: log(f"{store} {path} p{p}: {ex}"); break
             fresh = [r for r in parse(page, base) if r["id"] not in seen]
             if not fresh: break

@@ -30,4 +30,12 @@ def get(url, accept="application/json", tries=3, headers=None):
             if i == tries - 1: raise
         time.sleep(3 * (i + 1))
 
+def final_url(url):
+    """Where a page really sits: a renamed category redirects and drops the ?p= page number on the way."""
+    q = urllib.parse.quote(url, safe=":/?&=%#+,;@!$'()*~")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(q, headers={"User-Agent": UA, "Accept": "text/html"}), timeout=40) as r:
+            return r.geturl().split("?")[0]
+    except Exception: return url
+
 def get_json(url, **kw): return json.loads(get(url, **kw))
