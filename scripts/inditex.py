@@ -5,6 +5,7 @@ import re, time
 from common import get_json
 from classify import classify, color_families
 from details import wants
+import sales
 
 L = ["bottom", "long"]
 FITS = [(r"WIDE.?LEG|PALAZZO", "wide"), (r"BARREL|BAGGY|MOM|BALLOON|BOMBACHO", "baggy"), (r"RECTO|STRAIGHT|STANDARD", "straight"),
@@ -90,6 +91,16 @@ def collect_shop(sid, log):
             walk(c.get("subcategories", []), g, under)
     for top in tree:
         if key(top) in cfg["genders"]: walk(top.get("subcategories", []), cfg["genders"][key(top)], None)
+    def fit(rest, g):
+        cut = next((cut for rx, cut in FITS if re.search(rx, rest)), None)
+        return (MEN_FIX if g == "men" else WOMEN_FIX).get(cut, cut)
+    regular = len(targets)
+    if len(set(cfg["genders"].values())) > 1:
+        for top in tree:
+            g = "women" if "MUJER" in key(top) else "men" if "HOMBRE" in key(top) else None
+            if g: targets += sales.targets([top], g, fit)
+    else: targets += sales.targets(tree, "women", fit)
+    log(f"{sid}: {len(targets) - regular} sale lists")
     targets.sort(key=lambda t: t[0])   # fit lists first, so an item keeps the cut its shop gave it
     owner = {}
     for _, g, cid, fb in targets:

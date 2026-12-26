@@ -1,5 +1,5 @@
 """Zara Israel: women's and men's clothing, shoes, bags and belts."""
-import time
+import re, time
 from common import get_json
 from classify import classify, color_families
 
@@ -7,11 +7,13 @@ BASE = "https://www.zara.com/il"
 WANT = {
   "WOMAN": ["JACKETS","DRESSES","SHIRTS","TOPS | BODIES","T-SHIRTS","JEANS","TROUSERS","SKIRTS","BLAZERS","KNITWEAR","COATS",
             "PUFFERS | TECHNICAL","SWEATSHIRTS | JOGGERS","SHORTS | BERMUDAS","JUMPERS | CARDIGANS","LEATHER","CO-ORD SETS",
-            "SHOES","BAGS","ACCESSORIES"],
+            "SHOES","BAGS","ACCESSORIES","JACKETS | BLAZERS","SKIRTS | SHORTS"],
   "MAN": ["JACKETS | GILETS","PUFFERS","COATS","SWEATERS | CARDIGANS","SWEATSHIRTS | SWEATPANTS","JEANS","TROUSERS","LEATHER",
           "T-SHIRTS","LONG SLEEVE T-SHIRTS","SHIRTS","POLO SHIRTS","OVERSHIRTS","SUITS","BLAZERS","SUMMERY GARMENTS","VIEW ALL",
           "SHOES","TRAINERS","BAGS | BACKPACKS","ACCESSORIES"],
 }
+# In a sale the reduced items leave the lists above for a section of their own; these are its lists that are not worth reading
+SALE_SKIP = re.compile(r"PERFUME|SELECTED|LAST CHANCE|FROM \d+%|^$|JEWELLERY$", re.I)
 GENDER = {"WOMAN": "women", "MAN": "men"}
 # Zara's own fit sub-categories under JEANS / TROUSERS -> portal cut
 FITS = {"BARREL":"baggy","WIDE-LEG":"wide","MOM FIT":"baggy","STRAIGHT-LEG":"straight","BAGGY":"baggy","CARGO":"cargo",
@@ -61,6 +63,16 @@ def collect(log):
                     found[c["name"]] = c.get("redirectCategoryId") or c["id"]
                 walk(c.get("subcategories", []))
         walk(sec.get("subcategories", []))
+        def sale(cs, inside=False):
+            for c in cs:
+                k = c.get("key") or ""
+                if not inside:
+                    if "REBAJAS" in k and "CREATIVIDAD" not in k and c.get("subcategories"): sale(c["subcategories"], True)
+                elif not c.get("name"): sale(c.get("subcategories", []), True)   # a nameless group around the lists
+                elif not SALE_SKIP.search(c["name"]) and c["name"] not in ("VIEW ALL",):
+                    cid = c.get("redirectCategoryId") or c["id"]
+                    if cid not in found.values(): found.setdefault(f"SALE / {c['name']}", cid)
+        sale(sec.get("subcategories", []))
         cutmap = {}
         def fits(cs, under):
             for c in cs:

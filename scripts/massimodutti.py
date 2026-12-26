@@ -3,6 +3,7 @@ import time
 from common import get_json
 from classify import classify, color_families
 from details import wants
+import re, sales
 
 API = "https://www.massimodutti.com/itxrest"
 STORE, CATALOG, LANG = 35009519, 30359534, -52
@@ -50,8 +51,15 @@ def media(colors_xmedia, color_id):
     main = model or flat
     return (url(main) if main else None), (url(flat) if flat and flat is not main else None)
 
+FITS = [(r"WIDE", "wide"), (r"STRAIGHT", "straight"), (r"FLARE", "flare"), (r"JOGGER", "jogger"), (r"RELAXED", "baggy"),
+        (r"SLIM|TAPERED", "slim"), (r"FORMAL", "tailored")]
+def fit(rest, g):
+    cut = next((cut for rx, cut in FITS if re.search(rx, rest)), None)
+    return ({"wide": "relaxed", "baggy": "relaxed", "flare": None} if g == "men" else {"slim": "skinny"}).get(cut, cut)
+
 def product_items(b, owner):
     out = []
+    if not (b.get("name") or b.get("nameEn")): return out   # a bare entry, seen when a sale opens
     g, fb = owner.get(b.get("id"), ("women", None))
     p = (b.get("bundleProductSummaries") or [b])[0]
     det = p.get("detail") or {}
@@ -64,7 +72,7 @@ def product_items(b, owner):
         old = int(sizes[0]["oldPrice"]) / 100 if sizes[0].get("oldPrice") else None
         main, flat = media(det.get("xmedia"), col.get("id"))
         url = b.get("productUrl") or p.get("productUrl") or ""
-        it = {"s": "massimodutti", "g": g, "p": "/".join(path), "n": b.get("name"), "en": b.get("nameEn"),
+        it = {"s": "massimodutti", "g": g, "p": "/".join(path), "n": b.get("name") or b.get("nameEn"), "en": b.get("nameEn"),
               "pr": price, "c": color_families(col.get("name","")), "cn": col.get("name",""), "img": main,
               "u": f"https://www.massimodutti.com/il/{url}?pelement={b.get('id')}&colorId={col.get('id')}"}
         if flat: it["img2"] = flat
@@ -87,6 +95,11 @@ def collect(log):
     for top in tree:
         if top.get("key") == "WOMEN.": walk(top.get("subcategories", []), "women")
         if top.get("key") == "MEN.": walk(top.get("subcategories", []), "men")
+    regular = len(targets)
+    for top in tree:
+        g = {"WOMEN.": "women", "MEN.": "men"}.get(top.get("key"))
+        if g: targets += [(g, cid, fb, order) for order, g, cid, fb in sales.targets([top], g, fit)]
+    log(f"massimodutti: {len(targets) - regular} sale lists")
     targets.sort(key=lambda t: t[3])
     owner = {}     # product id -> (gender, fallback); fit categories are read first
     for g, cid, fb, _ in targets:

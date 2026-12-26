@@ -55,7 +55,7 @@ def refine(items, module, store, out_dir, log, max_fetch=2500):
     for it in items:
         desc = it.pop("_d", None)
         if it["p"] != "bottom/long": continue
-        text = it["n"] + " " + (it.get("en") or "")
+        text = (it["n"] or "") + " " + (it.get("en") or "")
         cut = pants_cut(clean(text), it["g"]) or find_cut(text, it["g"])
         if cut:
             from_name += 1
