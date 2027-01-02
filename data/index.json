@@ -1,0 +1,260 @@
+{
+ "stores": {
+  "zara": {
+   "name": "זארה",
+   "count": 6843,
+   "updated": "2027-01-02T07:55Z"
+  },
+  "golf": {
+   "name": "גולף",
+   "count": 863,
+   "updated": "2027-01-02T07:59Z"
+  },
+  "factory54": {
+   "name": "פקטורי 54",
+   "count": 7832,
+   "updated": "2027-01-02T08:21Z"
+  },
+  "crazyline": {
+   "name": "קרייזי ליין",
+   "count": 1956,
+   "updated": "2027-01-02T08:17Z"
+  },
+  "castro": {
+   "name": "קסטרו",
+   "count": 1728,
+   "updated": "2027-01-02T08:09Z"
+  },
+  "massimodutti": {
+   "name": "מסימו דוטי",
+   "count": 5349,
+   "updated": "2027-01-02T08:20Z"
+  },
+  "interfashion": {
+   "name": "אינטרפאשן",
+   "count": 971,
+   "updated": "2027-01-02T08:22Z"
+  },
+  "renuar": {
+   "name": "רנואר",
+   "count": 1014,
+   "updated": "2027-01-02T08:46Z"
+  },
+  "twentyfourseven": {
+   "name": "24/7",
+   "count": 855,
+   "updated": "2027-01-02T08:47Z"
+  },
+  "fox": {
+   "name": "פוקס",
+   "count": 971,
+   "updated": "2027-01-02T08:48Z"
+  },
+  "mania": {
+   "name": "מאניה ג'ינס",
+   "count": 1260,
+   "updated": "2027-01-02T08:48Z"
+  },
+  "itaybrands": {
+   "name": "איתי ברנדס",
+   "count": 2364,
+   "updated": "2027-01-02T08:49Z"
+  },
+  "stevemaddenwear": {
+   "name": "סטיב מאדן",
+   "count": 576,
+   "updated": "2027-01-02T08:50Z"
+  },
+  "maskit": {
+   "name": "משכית",
+   "count": 322,
+   "updated": "2027-01-02T08:50Z"
+  },
+  "replay": {
+   "name": "ריפליי",
+   "count": 5625,
+   "updated": "2027-01-02T08:53Z"
+  },
+  "mrsomething": {
+   "name": "Mr Something",
+   "count": 613,
+   "updated": "2027-01-02T08:53Z"
+  },
+  "storywear": {
+   "name": "סטורי",
+   "count": 1533,
+   "updated": "2027-01-02T08:56Z"
+  },
+  "story": {
+   "name": "סטורי",
+   "count": 889,
+   "updated": "2027-01-02T08:56Z"
+  },
+  "stevemadden": {
+   "name": "סטיב מאדן",
+   "count": 2018,
+   "updated": "2027-01-02T08:56Z"
+  },
+  "originals": {
+   "name": "אוריג'ינלס",
+   "count": 1624,
+   "updated": "2027-01-02T08:57Z"
+  },
+  "tikhatikim": {
+   "name": "תיק התיקים",
+   "count": 402,
+   "updated": "2027-01-02T08:58Z"
+  },
+  "shoofra": {
+   "name": "שופרא",
+   "count": 1705,
+   "updated": "2027-01-02T08:24Z"
+  },
+  "footlocker": {
+   "name": "פוט לוקר",
+   "count": 3749,
+   "updated": "2027-01-02T09:00Z"
+  },
+  "megasport": {
+   "name": "מגה ספורט",
+   "count": 866,
+   "updated": "2027-01-02T09:01Z"
+  },
+  "columbia": {
+   "name": "קולומביה",
+   "count": 1157,
+   "updated": "2027-01-02T09:02Z"
+  },
+  "ripcurl": {
+   "name": "ריפ קרל",
+   "count": 765,
+   "updated": "2027-01-02T09:03Z"
+  },
+  "delta": {
+   "name": "דלתא",
+   "count": 156,
+   "updated": "2027-01-02T08:24Z"
+  },
+  "emanuelwear": {
+   "name": "עמנואל",
+   "count": 1387,
+   "updated": "2027-01-02T08:32Z"
+  },
+  "emanuel": {
+   "name": "עמנואל",
+   "count": 722,
+   "updated": "2027-01-02T08:34Z"
+  },
+  "topten": {
+   "name": "טופ טן",
+   "count": 125,
+   "updated": "2027-01-02T08:35Z"
+  },
+  "pullandbear": {
+   "name": "פול אנד בר",
+   "count": 3315,
+   "updated": "2027-01-02T08:39Z"
+  },
+  "stradivarius": {
+   "name": "סטרדיבריוס",
+   "count": 2440,
+   "updated": "2027-01-02T08:42Z"
+  },
+  "oysho": {
+   "name": "אוישו",
+   "count": 473,
+   "updated": "2027-01-02T08:43Z"
+  },
+  "victoria": {
+   "name": "ויקטוריה סיקרט",
+   "count": 223,
+   "updated": "2027-01-02T08:45Z"
+  },
+  "golbary": {
+   "name": "גולברי",
+   "count": 1167,
+   "updated": "2026-12-26T08:32Z"
+  }
+ },
+ "names": {
+  "zara": "זארה",
+  "golf": "גולף",
+  "castro": "קסטרו",
+  "crazyline": "קרייזי ליין",
+  "massimodutti": "מסימו דוטי",
+  "factory54": "פקטורי 54",
+  "interfashion": "אינטרפאשן",
+  "shoofra": "שופרא",
+  "delta": "דלתא",
+  "emanuelwear": "עמנואל",
+  "emanuel": "עמנואל",
+  "topten": "טופ טן",
+  "pullandbear": "פול אנד בר",
+  "stradivarius": "סטרדיבריוס",
+  "oysho": "אוישו",
+  "victoria": "ויקטוריה סיקרט",
+  "golbary": "גולברי",
+  "renuar": "רנואר",
+  "twentyfourseven": "24/7",
+  "fox": "פוקס",
+  "mania": "מאניה ג'ינס",
+  "itaybrands": "איתי ברנדס",
+  "stevemaddenwear": "סטיב מאדן",
+  "maskit": "משכית",
+  "replay": "ריפליי",
+  "mrsomething": "Mr Something",
+  "storywear": "סטורי",
+  "story": "סטורי",
+  "stevemadden": "סטיב מאדן",
+  "originals": "אוריג'ינלס",
+  "tikhatikim": "תיק התיקים",
+  "footlocker": "פוט לוקר",
+  "megasport": "מגה ספורט",
+  "columbia": "קולומביה",
+  "ripcurl": "ריפ קרל",
+  "tommy": "טומי הילפיגר",
+  "ralph": "ראלף לורן",
+  "ck": "קלווין קליין",
+  "lacoste": "לקוסט",
+  "tezenis": "טזניס",
+  "calzedonia": "קלצדוניה",
+  "intimissimi": "אינטימיסימי"
+ },
+ "tiers": {
+  "zara": "chains",
+  "golf": "chains",
+  "castro": "chains",
+  "crazyline": "chains",
+  "interfashion": "chains",
+  "massimodutti": "high",
+  "factory54": "high",
+  "shoofra": "shoes",
+  "delta": "afford",
+  "emanuelwear": "high",
+  "emanuel": "shoes",
+  "topten": "shoes",
+  "pullandbear": "afford",
+  "stradivarius": "afford",
+  "oysho": "chains",
+  "victoria": "chains",
+  "golbary": "chains",
+  "renuar": "afford",
+  "twentyfourseven": "afford",
+  "fox": "afford",
+  "mania": "chains",
+  "itaybrands": "afford",
+  "stevemaddenwear": "chains",
+  "maskit": "high",
+  "replay": "chains",
+  "mrsomething": "high",
+  "storywear": "high",
+  "story": "shoes",
+  "stevemadden": "shoes",
+  "originals": "shoes",
+  "tikhatikim": "shoes",
+  "footlocker": "sport",
+  "megasport": "sport",
+  "columbia": "sport",
+  "ripcurl": "sport"
+ }
+}
